@@ -23,17 +23,25 @@ export function createApp({ studentModel, healthCheck = checkDatabaseHealth } = 
     .map((origin) => origin.trim())
     .filter(Boolean);
 
+  if (process.env.VERCEL_URL) {
+    allowedOrigins.push(`https://${process.env.VERCEL_URL}`);
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    allowedOrigins.push(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+  }
+
   app.use(helmet({ contentSecurityPolicy: false }));
   app.use(
-    cors({
-      origin(origin, callback) {
-        if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
-          callback(null, true);
-        } else {
-          callback(new Error('Not allowed by CORS'));
-        }
-      },
-      credentials: true
+    cors((req, callback) => {
+      const origin = req.header('Origin');
+      const host = req.header('Host');
+      const isSameHost = origin && host && (origin === `https://${host}` || origin === `http://${host}`);
+
+      if (!origin || isSameHost || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
+        callback(null, { origin: true, credentials: true });
+      } else {
+        callback(new Error('Not allowed by CORS'));
+      }
     })
   );
   app.use(express.json({ limit: '1mb' }));

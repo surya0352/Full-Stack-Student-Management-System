@@ -176,7 +176,18 @@ When `NODE_ENV=production`, the Express server automatically serves the built st
 
 ## Deployment Guide
 
-### Option A: Single-Service Deployment on Render (+ Hosted MySQL)
+### Option A: Full-Stack Deployment on Vercel (+ Hosted MySQL)
+
+This repository includes a root [`vercel.json`](vercel.json) and serverless API entrypoint ([`api/index.js`](api/index.js)) so Vercel serves both the React Vite frontend (`client/dist`) and the Express `/api/*` backend from a single Vercel project:
+
+1. Provision a free hosted MySQL database (e.g., **Aiven for MySQL**, **Railway MySQL**, or **TiDB Cloud Serverless**).
+2. In your Vercel Project **Settings → Environment Variables**, add:
+   - `DATABASE_URL` = `<your-mysql-connection-url>`
+   - `DB_SSL` = `true`
+   - `AUTO_INIT_DB` = `true`
+3. Keep **Root Directory** at `.` (repository root) and redeploy.
+
+### Option B: Single-Service Deployment on Render (+ Hosted MySQL)
 
 1. Provision a free MySQL database (e.g., **Aiven for MySQL**, **Railway MySQL**, or **TiDB Cloud Serverless**).
 2. Push this repository to GitHub.
@@ -191,7 +202,7 @@ When `NODE_ENV=production`, the Express server automatically serves the built st
      - `CLIENT_URL=*`
 4. Optionally run `npm --prefix server run seed` once via the Render shell (or connect remotely) to load the 10 sample students.
 
-### Option B: Split Deployment (Vercel Frontend + Render/Railway Backend)
+### Option C: Split Deployment (Vercel Frontend + Render/Railway Backend)
 
 - Deploy `server/` on Render or Railway with `CLIENT_URL=https://your-vercel-app.vercel.app`.
 - Deploy `client/` on Vercel with root directory `client` and `VITE_API_URL=https://your-api-url.onrender.com/api`.

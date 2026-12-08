@@ -2,6 +2,7 @@
   "name": "full-stack-student-management-system",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Full-Stack Student Management System built with React.js, Node.js, Express.js, and MySQL",
   "scripts": {
     "install:all": "npm --prefix server install && npm --prefix client install",
